@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Economics Interactive Quiz — Multi Page</title>
+  <style>
+    :root {
+      --bg: #f9fafb;
+      --card: #ffffff;
+      --accent: #0ea5e9;
+      --good: #22c55e;
+      --bad: #ef4444;
+      --text: #0f172a;
+      --draggable: #0ea5e9;
+      --draggable-text: #ffffff;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, Segoe UI, Roboto, Arial;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      padding: 16px 20px;
+      background: linear-gradient(90deg, #0ea5e9, #0284c7, #0d9488);
+      color: white;
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.05);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .page {
+      display: none;
+      max-width: 800px;
+      margin: 24px auto;
+      padding: 24px;
+      background: var(--card);
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .draggables {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .item {
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--draggable);
+      color: var(--draggable-text);
+      cursor: grab;
+      border: none;
+      font-size: 0.9rem;
+      transition: transform 0.15s ease;
+    }
+
+    .item:hover {
+      transform: scale(1.05);
+    }
+
+    .item[aria-grabbed="true"] {
+      opacity: 0.7;
+    }
+
+    .dropzone {
+      padding: 14px;
+      border-radius: 8px;
+      border: 2px dashed rgba(15, 23, 42, 0.15);
+      min-height: 60px;
+      margin-bottom: 12px;
+      background: #f1f5f9;
+      transition: border 0.2s ease;
+    }
+
+    .dropzone:hover {
+      border-color: var(--accent);
+    }
+
+    .dropzone.filled {
+      border-style: solid;
+      border-color: var(--accent);
+    }
+
+    button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: background 0.2s ease;
+    }
+
+    button:hover {
+      background: #0284c7;
+    }
+
+    button.ghost {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid rgba(14, 165, 233, 0.3);
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 16px;
+    }
+
+    .results {
+      padding: 12px;
+      margin-top: 8px;
+      border-radius: 8px;
+    }
+
+    .correct {
+      background: #dcfce7;
+      color: var(--good);
+    }
+
+    .incorrect {
+      background: #fee2e2;
+      color: var(--bad);
+    }
+
+    .mcq-option {
+      display: block;
+      margin-bottom: 8px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .mcq-option:hover {
+      background: #e0f2fe;
+    }
+
+    .mcq-option.selected {
+      background: #bae6fd;
+      border: 1px solid var(--accent);
+    }
+
+    .truefalse {
+      display: flex;
+      gap: 12px;
+    }
+
+    .truefalse button {
+      flex: 1;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>ECONOMICS - ECONOMIC PURSUITS INTERACTIVE</h1>
+  </header>
+
+  <section id="page1" class="page active">
+    <h2>1. Drag & Drop Matching</h2>
+    <div class="draggables" id="terms"></div>
+    <div id="zones"></div>
+    <div class="controls">
+      <button id="next1">Next</button>
+      <button id="checkDrag">Check</button>
+    </div>
+    <div id="scoreDrag"></div>
+  </section>
+
+  <section id="page2" class="page">
+    <h2>2. Multiple Choice Questions</h2>
+    <div id="mcqContainer"></div>
+    <div class="controls">
+      <button id="prev2" class="ghost">Back</button>
+      <button id="next2">Next</button>
+      <button id="checkMCQ">Check</button>
+    </div>
+    <div id="scoreMCQ"></div>
+  </section>
+
+  <section id="page3" class="page">
+    <h2>3. True / False</h2>
+    <div id="tfContainer"></div>
+    <div class="controls">
+      <button id="prev3" class="ghost">Back</button>
+      <button id="next3">Next</button>
+      <button id="checkTF">Check</button>
+    </div>
+    <div id="scoreTF"></div>
+  </section>
+
+  <section id="page4" class="page">
+    <h2>4. Short Answer</h2>
+    <div id="shortContainer"></div>
+    <div class="controls">
+      <button id="prev4" class="ghost">Back</button>
+      <button id="next4">Next</button>
+      <button id="checkShort">Check</button>
+    </div>
+    <div id="scoreShort"></div>
+  </section>
+  
+
+  <script>
+    // DATA
+    const DRAG_QUESTIONS = [
+  { id: 'q1', term: 'Economic Growth', def: 'An increase in the production capacity of the economy to produce more goods and services over time.' },
+  { id: 'q2', term: 'Economic Development', def: 'A process that improves the standard of living of the people.' },
+  { id: 'q3', term: 'Monetary Policy', def: 'Policy formulated by the SARB to stabilize prices by managing inflation.' },
+  { id: 'q4', term: 'Fiscal Policy', def: 'Policy driven by the Department of Finance to achieve economic objectives.' },
+  { id: 'q5', term: 'Open Market Transactions', def: 'SARB sells or buys securities to restrict or encourage credit creation.' },
+  { id: 'q6', term: 'Moral Persuasion', def: 'SARB consults with banks to act responsibly during economic fluctuations.' },
+  { id: 'q7', term: 'Cash Reserve Requirements', def: 'The amount of funds banks must hold at SARB.' },
+  { id: 'q8', term: 'Employment Equity Act', def: 'Act prohibiting discrimination and requiring workforce equity.' },
+  { id: 'q9', term: 'BEE', def: 'Broad-Based Black Economic Empowerment Act aimed at redressing inequality.' },
+  { id: 'q10', term: 'Competition Act', def: 'Act aimed at eliminating anti-competition practices.' },
+  { id: 'q11', term: 'Capital Formation', def: 'Accumulation of capital assets to increase production.' },
+  { id: 'q12', term: 'Entrepreneurship', def: 'Combining resources to produce goods and services.' },
+  { id: 'q13', term: 'Natural Resources', def: 'Resources provided by nature like water, land, and minerals.' },
+  { id: 'q14', term: 'Labour', def: 'Human effort used in production, both mental and physical.' },
+  { id: 'q15', term: 'Technology', def: 'Scientific knowledge in the form of inventions and innovations.' },
+  { id: 'q16', term: 'RDP', def: 'Reconstruction and Development Programme, 1994 poverty alleviation strategy.' },
+  { id: 'q17', term: 'GEAR', def: 'Growth, Employment and Redistribution policy introduced in 1996.' },
+  { id: 'q18', term: 'ASGISA', def: 'Accelerated and Shared Growth Initiative for South Africa (2006).' },
+  { id: 'q19', term: 'JIPSA', def: 'Joint Initiative on Priority Skills Acquisition, skills arm of ASGISA.' },
+  { id: 'q20', term: 'EPWP', def: 'Expanded Public Works Programme creating jobs using labour-intensive methods.' },
+  { id: 'q21', term: 'NDP', def: 'National Development Plan to eliminate poverty and reduce inequality by 2030.' },
+  { id: 'q22', term: 'SDI', def: 'Spatial Development Initiatives to attract investment in underdeveloped areas.' },
+  { id: 'q23', term: 'IDZ', def: 'Industrial Development Zone linked to ports with tax incentives.' },
+  { id: 'q24', term: 'SEZ', def: 'Special Economic Zone promoting industrial development and job creation.' },
+  { id: 'q25', term: 'SIPs', def: 'Strategic Integrated Projects to develop infrastructure.' },
+  { id: 'q26', term: 'Critical Infrastructure Programme', def: 'Government cash grant to build or expand infrastructure.' },
+  { id: 'q27', term: 'GDP', def: 'Total value of final goods and services produced within a country’s borders.' },
+  { id: 'q28', term: 'Nominal GDP', def: 'GDP measured at current prices without adjusting for inflation.' },
+  { id: 'q29', term: 'Real GDP', def: 'GDP adjusted for inflation to measure actual growth.' },
+  { id: 'q30', term: 'Per Capita GDP', def: 'GDP divided by the total population.' },
+  { id: 'q31', term: 'CPI', def: 'Consumer Price Index measuring changes in cost of living.' },
+  { id: 'q32', term: 'PPI', def: 'Producer Price Index measuring cost of production.' },
+  { id: 'q33', term: 'Exchange Rate', def: 'Price of one country’s currency in terms of another.' },
+  { id: 'q34', term: 'EAP', def: 'Economically Active Population (15–64) willing to work.' },
+  { id: 'q35', term: 'Unemployment Rate', def: 'Percentage of EAP that is unemployed and seeking work.' },
+  { id: 'q36', term: 'Labour Productivity', def: 'Real GDP divided by number of workers employed.' },
+  { id: 'q37', term: 'Repo Rate', def: 'Interest rate at which SARB lends money to banks.' },
+  { id: 'q38', term: 'M1 Money Supply', def: 'Notes, coins, and demand deposits.' },
+  { id: 'q39', term: 'M2 Money Supply', def: 'M1 plus short and medium-term deposits.' },
+  { id: 'q40', term: 'M3 Money Supply', def: 'M2 plus long-term deposits.' },
+  { id: 'q41', term: 'Literacy Levels', def: 'A social indicator measuring the percentage of literate adults.' },
+  { id: 'q42', term: 'Life Expectancy', def: 'The average number of years a newborn is expected to live.' },
+  { id: 'q43', term: 'Infant Mortality', def: 'Number of children dying before age 1.' },
+  { id: 'q44', term: 'Access to Sanitation', def: 'Percentage of population with basic sanitation facilities.' },
+  { id: 'q45', term: 'Urbanisation', def: 'Growth of population in cities relative to rural areas.' },
+  { id: 'q46', term: 'Sustainable Development', def: 'Development that meets present needs without harming future generations.' },
+  { id: 'q47', term: 'Poverty Level', def: 'Percentage of population living below the poverty line.' },
+  { id: 'q48', term: 'Globalization', def: 'Integration of economies through trade and communication.' },
+  { id: 'q49', term: 'Industrial Development', def: 'Building and expanding industries to boost growth.' },
+  { id: 'q50', term: 'IMS', def: 'Integrated Manufacturing Strategy focusing on competitiveness.' }
+];
+
+const MCQ = [
+  { q: 'Which policy focuses on stabilizing prices through inflation management?', options: ['Fiscal Policy', 'Monetary Policy', 'Trade Policy', 'Tax Policy'], answer: 'Monetary Policy' },
+  { q: 'Which program was introduced in 1994 to alleviate poverty?', options: ['GEAR', 'NDP', 'RDP', 'ASGISA'], answer: 'RDP' },
+  { q: 'Which of the following is a demand-side policy instrument?', options: ['Moral persuasion', 'Competition Act', 'BEE', 'Land redistribution'], answer: 'Moral persuasion' },
+  { q: 'Which growth policy aimed to halve unemployment by 2014?', options: ['GEAR', 'ASGISA', 'NDP', 'RDP'], answer: 'ASGISA' },
+  { q: 'Which of the following measures cost of living?', options: ['PPI', 'Repo Rate', 'CPI', 'GDP'], answer: 'CPI' },
+  { q: 'What does IDZ stand for?', options: ['Industrial Development Zone', 'Integrated Development Zone', 'Investment Development Zone', 'Infrastructure Development Zone'], answer: 'Industrial Development Zone' },
+  { q: 'Which act promotes fair competition?', options: ['BEE Act', 'Competition Act', 'Employment Act', 'Tax Act'], answer: 'Competition Act' },
+  { q: 'What is the interest rate at which the SARB lends money to banks?', options: ['Prime Rate', 'Repo Rate', 'PPI', 'VAT'], answer: 'Repo Rate' },
+  { q: 'Which of the following is a factor of production?', options: ['Technology', 'PPI', 'Inflation', 'GDP'], answer: 'Technology' },
+  { q: 'Which is NOT a factor of production?', options: ['Capital', 'Labour', 'GDP', 'Natural Resources'], answer: 'GDP' },
+  { q: 'Which policy uses taxation and government spending?', options: ['Monetary', 'Fiscal', 'Trade', 'Competition'], answer: 'Fiscal' },
+  { q: 'What is measured by Per Capita GDP?', options: ['Inflation', 'Production per person', 'Taxes', 'Exchange rate'], answer: 'Production per person' },
+  { q: 'Which index is used to measure production cost?', options: ['CPI', 'GDP', 'PPI', 'Repo'], answer: 'PPI' },
+  { q: 'Which programme aimed to create 5 million jobs by 2020?', options: ['ASGISA', 'GEAR', 'NDP', 'EPWP'], answer: 'NDP' },
+  { q: 'Which organisation controls monetary policy in South Africa?', options: ['SARB', 'DTI', 'IDC', 'Treasury'], answer: 'SARB' },
+  { q: 'Which of these was introduced in 2006?', options: ['RDP', 'GEAR', 'ASGISA', 'EPWP'], answer: 'ASGISA' },
+  { q: 'What does SEZ stand for?', options: ['Small Economic Zone', 'Special Economic Zone', 'Strategic Economic Zone', 'Social Economic Zone'], answer: 'Special Economic Zone' },
+  { q: 'Which indicator focuses on literacy?', options: ['Economic', 'Monetary', 'Social', 'Demand'], answer: 'Social' },
+  { q: 'Which plan aims to reduce inequality by 2030?', options: ['GEAR', 'RDP', 'NDP', 'ASGISA'], answer: 'NDP' },
+  { q: 'Which type of development focuses on future generations?', options: ['Global', 'Sustainable', 'Fiscal', 'Social'], answer: 'Sustainable' }
+];
+
+const TF = [
+  { q: 'Economic growth and economic development mean the same thing.', answer: false },
+  { q: 'The SARB is responsible for implementing monetary policy.', answer: true },
+  { q: 'GEAR was introduced in 1994.', answer: false },
+  { q: 'IDZs are linked to international ports or airports.', answer: true },
+  { q: 'Fiscal policy aims to achieve economic objectives using taxation and government spending.', answer: true },
+  { q: 'Labour is considered a factor of production.', answer: true },
+  { q: 'PPI measures consumer inflation directly.', answer: false },
+  { q: 'NDP aims to eliminate poverty by 2030.', answer: true },
+  { q: 'M3 includes long-term deposits.', answer: true },
+  { q: 'SDIs focus only on urban developed areas.', answer: false },
+  { q: 'CPI includes capital goods.', answer: false },
+  { q: 'Repo rate is set by the SARB.', answer: true },
+  { q: 'BEE aims to address historical inequalities.', answer: true },
+  { q: 'Fiscal policy is controlled by SARB.', answer: false },
+  { q: 'Life expectancy is a social indicator.', answer: true },
+  { q: 'Unemployment rate includes all people regardless of age.', answer: false },
+  { q: 'Industrial development creates more jobs.', answer: true },
+  { q: 'RDP was introduced in 1994.', answer: true },
+  { q: 'Poverty levels are lower in developing countries.', answer: false },
+  { q: 'Urbanisation refers to rural population increase.', answer: false }
+];
+
+const SHORT = [
+  { q: 'Name one demand-side policy instrument.', a: ['interest rate changes'] },
+  { q: 'What is the purpose of RDP?', a: ['poverty alleviation'] },
+  { q: 'Name one factor of production.', a: ['labour'] },
+  { q: 'What does GDP stand for?', a: ['Gross Domestic Product'] },
+  { q: 'What does SARB stand for?', a: ['South African Reserve Bank'] },
+  { q: 'Give one example of a fiscal policy instrument.', a: ['taxation'] },
+  { q: 'Which index measures cost of living?', a: ['CPI'] },
+  { q: 'Name one component of aggregate demand.', a: ['C'] },
+  { q: 'What is the aim of BEE?', a: ['redress inequality'] },
+  { q: 'Which act focuses on promoting fair competition?', a: ['Competition Act'] },
+  { q: 'Name one supply-side policy.', a: ['tax reduction'] },
+  { q: 'Name one growth and development strategy.', a: ['GEAR'] },
+  { q: 'Name one indicator of economic performance.', a: ['GDP'] },
+  { q: 'What does IDZ stand for?', a: ['Industrial Development Zone'] },
+  { q: 'Which plan aims to reduce inequality by 2030?', a: ['NDP'] },
+  { q: 'Name one social indicator.', a: ['life expectancy'] },
+  { q: 'Which programme provides temporary labour-intensive jobs?', a: ['EPWP'] },
+  { q: 'What is measured by PPI?', a: ['cost of production'] },
+  { q: 'Name one monetary policy tool.', a: ['open market transactions'] },
+  { q: 'What is sustainable development?', a: ['development that meets present needs without harming future generations'] }
+];
+
+
+    function shuffle(a) {
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+    // Pages
+    let currentPage = 1;
+
+    function showPage(n) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page' + n).classList.add('active');
+      currentPage = n;
+    }
+    // DRAG
+    const termsContainer = document.getElementById('terms');
+    const zonesContainer = document.getElementById('zones');
+    let assignments = {};
+
+    function buildDrag() {
+      termsContainer.innerHTML = '';
+      zonesContainer.innerHTML = '';
+      assignments = {};
+      shuffle([...DRAG_QUESTIONS]).forEach(q => {
+        const b = document.createElement('button');
+        b.className = 'item';
+        b.draggable = true;
+        b.id = 'term-' + q.id;
+        b.textContent = q.term;
+        b.addEventListener('dragstart', e => e.dataTransfer.setData('text/plain', b.id));
+        termsContainer.appendChild(b);
+      });
+      shuffle([...DRAG_QUESTIONS]).forEach(q => {
+        const z = document.createElement('div');
+        z.className = 'dropzone';
+        z.id = 'zone-' + q.id;
+        z.dataset.correct = q.id;
+        z.innerHTML = '<strong>Definition:</strong><div>' + q.def + '</div>';
+        z.addEventListener('dragover', e => e.preventDefault());
+        z.addEventListener('drop', e => {
+          const id = e.dataTransfer.getData('text/plain').replace('term-', '');
+          assignments[id] = q.id;
+          renderAssignments();
+        });
+        zonesContainer.appendChild(z);
+      });
+    }
+
+    function renderAssignments() {
+      document.querySelectorAll('.dropzone').forEach(z => {
+        const zid = z.id.replace('zone-', '');
+        const placed = Object.keys(assignments).find(k => assignments[k] === zid);
+        if (placed) {
+          const term = DRAG_QUESTIONS.find(q => q.id === placed).term;
+          z.classList.add('filled');
+          z.innerHTML = '<strong>Definition:</strong><div>' + DRAG_QUESTIONS.find(q => q.id === zid).def + '</div><div><em>Placed:</em> ' + term + '</div>';
+        } else {
+          const q = DRAG_QUESTIONS.find(x => x.id === zid);
+          z.classList.remove('filled');
+          z.innerHTML = '<strong>Definition:</strong><div>' + q.def + '</div>';
+        }
+      });
+    }
+    document.getElementById('checkDrag').addEventListener('click', () => {
+      let correct = 0,
+        total = DRAG_QUESTIONS.length;
+      Object.keys(assignments).forEach(tid => {
+        if (assignments[tid] === tid) correct++;
+      });
+      document.getElementById('scoreDrag').innerHTML = '<div class="results ' + (correct === total ? 'correct' : 'incorrect') + '">Score: ' + correct + '/' + total + '</div>';
+    });
+    // MCQ
+    const mcqContainer = document.getElementById('mcqContainer');
+    MCQ.forEach((qObj, i) => {
+      const div = document.createElement('div');
+      div.style.marginBottom = '15px';
+      div.innerHTML = '<strong>' + (i + 1) + '. ' + qObj.q + '</strong>';
+      qObj.options.forEach(opt => {
+        const optDiv = document.createElement('div');
+        optDiv.className = 'mcq-option';
+        optDiv.textContent = opt;
+        optDiv.addEventListener('click', () => {
+          div.querySelectorAll('.mcq-option').forEach(o => o.classList.remove('selected'));
+          optDiv.classList.add('selected');
+          qObj.selected = opt;
+        });
+        div.appendChild(optDiv);
+      });
+      mcqContainer.appendChild(div);
+    });
+    document.getElementById('checkMCQ').addEventListener('click', () => {
+      let correct = 0;
+      MCQ.forEach(q => {
+        if (q.selected === q.answer) correct++;
+      });
+      document.getElementById('scoreMCQ').innerHTML = '<div class="results ' + (correct === MCQ.length ? 'correct' : 'incorrect') + '">Score: ' + correct + '/' + MCQ.length + '</div>';
+    });
+    // TF
+    const tfContainer = document.getElementById('tfContainer');
+    TF.forEach((qObj, i) => {
+      const div = document.createElement('div');
+      div.style.marginBottom = '15px';
+      div.innerHTML = '<strong>' + (i + 1) + '. ' + qObj.q + '</strong>';
+      const tfBtns = document.createElement('div');
+      tfBtns.className = 'truefalse';
+      const trueBtn = document.createElement('button');
+      trueBtn.textContent = 'True';
+      const falseBtn = document.createElement('button');
+      falseBtn.textContent = 'False';
+      trueBtn.addEventListener('click', () => {
+        qObj.selected = true;
+        trueBtn.style.background = '#16a34a';
+        falseBtn.style.background = 'var(--accent)';
+      });
+      falseBtn.addEventListener('click', () => {
+        qObj.selected = false;
+        falseBtn.style.background = '#16a34a';
+        trueBtn.style.background = 'var(--accent)';
+      });
+      tfBtns.append(trueBtn, falseBtn);
+      div.append(tfBtns);
+      tfContainer.appendChild(div);
+    });
+    document.getElementById('checkTF').addEventListener('click', () => {
+      let correct = 0;
+      TF.forEach(q => {
+        if (q.selected === q.answer) correct++;
+      });
+      document.getElementById('scoreTF').innerHTML = '<div class="results ' + (correct === TF.length ? 'correct' : 'incorrect') + '">Score: ' + correct + '/' + TF.length + '</div>';
+    });
+    // SHORT ANSWER
+    const shortContainer = document.getElementById('shortContainer');
+    SHORT.forEach((qObj, i) => {
+      const div = document.createElement('div');
+      div.style.marginBottom = '15px';
+      div.innerHTML = '<strong>' + (i + 1) + '. ' + qObj.q + '</strong>';
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.id = 'short-' + i;
+      div.appendChild(inp);
+      shortContainer.appendChild(div);
+    });
+    document.getElementById('checkShort').addEventListener('click', () => {
+      let correct = 0;
+      SHORT.forEach((q, i) => {
+        const val = document.getElementById('short-' + i).value.trim().toLowerCase();
+        if (val && q.a.includes(val)) correct++;
+      });
+      document.getElementById('scoreShort').innerHTML = '<div class="results ' + (correct === SHORT.length ? 'correct' : 'incorrect') + '">Score: ' + correct + '/' + SHORT.length + '</div>';
+    });
+    // NAVIGATION
+    document.getElementById('next1').onclick = () => showPage(2);
+    document.getElementById('prev2').onclick = () => showPage(1);
+    document.getElementById('next2').onclick = () => showPage(3);
+    document.getElementById('prev3').onclick = () => showPage(2);
+    document.getElementById('next3').onclick = () => showPage(4);
+    document.getElementById('prev4').onclick = () => showPage(3);
+    buildDrag();
+  </script>
+</body>
+
+</html>
+
+
+      
+
